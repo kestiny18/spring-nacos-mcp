@@ -39,47 +39,65 @@ like across environments?"*
 
 ## Quickstart
 
-### Option A: uvx / pip (recommended)
+### The easy way: let your AI agent install it
+
+Paste this into Cursor / Claude Code / Codex / Trae:
+
+> Install the MCP server from https://github.com/kestiny18/spring-nacos-mcp
+> into this project and verify it works.
+
+The repo ships an [llms-install.md](llms-install.md) with exact steps per client,
+so the agent can do the whole thing — download, config, verification — by itself.
+
+### Manual, option A: copy one file (no PyPI, no dependencies)
+
+The whole server is a single, zero-dependency, standard-library-only Python file.
+Drop it into your repo:
+
+```bash
+curl -sfL -o tools/nacos_mcp.py https://raw.githubusercontent.com/kestiny18/spring-nacos-mcp/main/src/spring_nacos_mcp/server.py
+```
 
 ```jsonc
-// .cursor/mcp.json, .mcp.json (Claude Code), or claude_desktop_config.json
+// .cursor/mcp.json or .mcp.json (Claude Code), at the repo root
+{
+  "mcpServers": {
+    "nacos": { "command": "python", "args": ["tools/nacos_mcp.py"] }
+  }
+}
+```
+
+Works on intranet machines too — copy the file over however you like.
+
+### Manual, option B: uv / pip straight from git
+
+```jsonc
 {
   "mcpServers": {
     "nacos": {
       "command": "uvx",
-      "args": ["spring-nacos-mcp"]
+      "args": ["--from", "git+https://github.com/kestiny18/spring-nacos-mcp", "spring-nacos-mcp"]
     }
   }
 }
 ```
 
+Or `pip install git+https://github.com/kestiny18/spring-nacos-mcp` and use the
+`spring-nacos-mcp` command.
+
 The server auto-detects the repo root from its working directory (your editor's
-workspace). To pin it explicitly: `"args": ["spring-nacos-mcp", "--repo", "/path/to/repo"]`.
-
-### Option B: copy one file
-
-The whole server is a single, zero-dependency, standard-library-only Python file:
-[`src/spring_nacos_mcp/server.py`](src/spring_nacos_mcp/server.py).
-Copy it anywhere into your repo (e.g. `tools/nacos_mcp.py`) and use:
-
-```jsonc
-{
-  "mcpServers": {
-    "nacos": { "command": "python", "args": ["./tools/nacos_mcp.py"] }
-  }
-}
-```
-
-Useful on intranet machines without access to PyPI.
+workspace). For clients that don't launch servers in the workspace (e.g. Claude
+Desktop), pin it: `"args": [..., "--repo", "/path/to/repo"]`.
 
 ### Verify your setup
 
 ```bash
-spring-nacos-mcp --check        # or: python tools/nacos_mcp.py --check
+python tools/nacos_mcp.py --check       # or: spring-nacos-mcp --check
 ```
 
 Prints every discovered environment, where it came from, and whether the Nacos
-server is reachable.
+server is reachable. Exit codes: `0` all reachable · `1` nothing discovered ·
+`2` discovered but some unreachable (usually VPN/network, not setup).
 
 ## Tools
 

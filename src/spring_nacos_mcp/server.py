@@ -1282,13 +1282,17 @@ def resolve_repo_root(arg_repo):
 
 
 def run_check(repo_root, envs):
+    """Doctor mode. Exit codes: 0 = all environments reachable,
+    1 = no environments discovered, 2 = discovered but some unreachable."""
     print("repo root : {}".format(repo_root))
     if not envs:
         print("no environments discovered.")
         print("looked for application-*/bootstrap-* files under */src/main/resources.")
         print("you can define environments manually in .spring-nacos-mcp.yml — see README.")
+        print("check: 0 environments discovered, 0 reachable")
         return 1
     client = NacosClient(envs)
+    reachable = 0
     for profile, conn in sorted(envs.items()):
         line = "env '{}': addr={} namespace={} group={} (from {})".format(
             profile,
@@ -1300,10 +1304,12 @@ def run_check(repo_root, envs):
         try:
             client.list_configs(profile, page_size=1)
             print("  OK   " + line)
+            reachable += 1
         except NacosError as e:
             print("  FAIL " + line)
             print("       {}".format(e))
-    return 0
+    print("check: {} environments discovered, {} reachable".format(len(envs), reachable))
+    return 0 if reachable == len(envs) else 2
 
 
 def main(argv=None):

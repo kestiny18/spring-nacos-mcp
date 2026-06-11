@@ -38,46 +38,63 @@ Claude: → nacos_search_config(env=dev, keyword=sso.server.productCode)
 
 ## 快速开始
 
-### 方式 A：uvx / pip（推荐）
+### 最简单的方式：让 AI 帮你装
+
+把下面这句话发给 Cursor / Claude Code / Codex / Trae：
+
+> 帮我把 https://github.com/kestiny18/spring-nacos-mcp 这个 MCP server
+> 安装到当前项目并验证可用。
+
+仓库自带 [llms-install.md](llms-install.md)（按客户端写好的精确安装步骤），
+AI 可以独立完成下载、配置、验证全过程。
+
+### 手动方式 A：拷一个文件（不需要 PyPI，零依赖）
+
+整个 server 就是一个零依赖、纯标准库的 Python 单文件，放进你的仓库即可：
+
+```bash
+curl -sfL -o tools/nacos_mcp.py https://raw.githubusercontent.com/kestiny18/spring-nacos-mcp/main/src/spring_nacos_mcp/server.py
+```
 
 ```jsonc
-// .cursor/mcp.json、.mcp.json（Claude Code）或 claude_desktop_config.json
+// 仓库根目录的 .cursor/mcp.json 或 .mcp.json（Claude Code）
+{
+  "mcpServers": {
+    "nacos": { "command": "python", "args": ["tools/nacos_mcp.py"] }
+  }
+}
+```
+
+内网机器同样适用——用任何方式把文件拷过去即可。
+
+### 手动方式 B：uv / pip 直接从 git 安装
+
+```jsonc
 {
   "mcpServers": {
     "nacos": {
       "command": "uvx",
-      "args": ["spring-nacos-mcp"]
+      "args": ["--from", "git+https://github.com/kestiny18/spring-nacos-mcp", "spring-nacos-mcp"]
     }
   }
 }
 ```
 
-server 默认从工作目录（编辑器的 workspace）向上自动定位仓库根。也可以显式指定：
-`"args": ["spring-nacos-mcp", "--repo", "/path/to/repo"]`。
+或 `pip install git+https://github.com/kestiny18/spring-nacos-mcp` 后使用
+`spring-nacos-mcp` 命令。
 
-### 方式 B：拷一个文件
-
-整个 server 就是一个零依赖、纯标准库的 Python 单文件：
-[`src/spring_nacos_mcp/server.py`](src/spring_nacos_mcp/server.py)。
-拷到仓库里任意位置（比如 `tools/nacos_mcp.py`）即可：
-
-```jsonc
-{
-  "mcpServers": {
-    "nacos": { "command": "python", "args": ["./tools/nacos_mcp.py"] }
-  }
-}
-```
-
-内网机器连不上 PyPI 时尤其方便。
+server 默认从工作目录（编辑器的 workspace）向上自动定位仓库根。对于不在
+workspace 里启动 server 的客户端（如 Claude Desktop），显式指定：
+`"args": [..., "--repo", "/path/to/repo"]`。
 
 ### 验证配置
 
 ```bash
-spring-nacos-mcp --check        # 或：python tools/nacos_mcp.py --check
+python tools/nacos_mcp.py --check       # 或：spring-nacos-mcp --check
 ```
 
-打印发现的全部环境、来源文件，并逐个测试 Nacos 连通性。
+打印发现的全部环境、来源文件，并逐个测试 Nacos 连通性。退出码：`0` 全部可达 ·
+`1` 未发现任何环境 · `2` 发现了环境但部分连不上（通常是 VPN/网络问题，不是配置问题）。
 
 ## 工具列表
 

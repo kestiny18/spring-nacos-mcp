@@ -160,3 +160,24 @@ def test_base_url_schemes():
         == "http://h1:8848/nacos"
     )
     assert client is not None
+
+
+def test_run_check_exit_codes(monkeypatch, capsys):
+    from spring_nacos_mcp.server import run_check
+
+    assert run_check("/repo", {}) == 1
+
+    def ok(self, env, **kw):
+        return {"items": []}
+
+    def fail(self, env, **kw):
+        from spring_nacos_mcp.server import NacosError
+        raise NacosError("unreachable")
+
+    monkeypatch.setattr(NacosClient, "list_configs", ok)
+    assert run_check("/repo", dict(FAKE_ENVS)) == 0
+
+    monkeypatch.setattr(NacosClient, "list_configs", fail)
+    assert run_check("/repo", dict(FAKE_ENVS)) == 2
+    out = capsys.readouterr().out
+    assert "1 environments discovered, 0 reachable" in out
