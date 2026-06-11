@@ -50,6 +50,10 @@ then the command is `spring-nacos-mcp`.
 
 ## Step 3 — register in the MCP client config
 
+**Register the server under the exact name `spring-nacos-mcp`** — do not shorten it
+to `nacos`, which would collide with the official nacos-mcp-server if the user
+installs both, and makes the server harder to recognize in client UIs.
+
 Use the command from Step 2. Relative paths like `tools/nacos_mcp.py` only work if
 the client launches MCP servers with the workspace as working directory (Cursor and
 Claude Code do); otherwise use an absolute path and/or add
@@ -60,12 +64,12 @@ Claude Code do); otherwise use an absolute path and/or add
 ```json
 {
   "mcpServers": {
-    "nacos": { "command": "python", "args": ["tools/nacos_mcp.py"] }
+    "spring-nacos-mcp": { "command": "python", "args": ["tools/nacos_mcp.py"] }
   }
 }
 ```
 
-**Claude Code** — run `claude mcp add nacos -- python tools/nacos_mcp.py`,
+**Claude Code** — run `claude mcp add spring-nacos-mcp -- python tools/nacos_mcp.py`,
 or write the same JSON as Cursor into `.mcp.json` at the repo root.
 
 **Claude Desktop** — `claude_desktop_config.json`, same `mcpServers` shape, but use
@@ -75,7 +79,7 @@ Claude Desktop does not start servers inside the workspace.
 **Codex** — `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.nacos]
+[mcp_servers.spring-nacos-mcp]
 command = "python"
 args = ["<absolute-path>/tools/nacos_mcp.py", "--repo", "<absolute-repo-path>"]
 ```

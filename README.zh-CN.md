@@ -60,7 +60,7 @@ curl -sfL -o tools/nacos_mcp.py https://raw.githubusercontent.com/kestiny18/spri
 // 仓库根目录的 .cursor/mcp.json 或 .mcp.json（Claude Code）
 {
   "mcpServers": {
-    "nacos": { "command": "python", "args": ["tools/nacos_mcp.py"] }
+    "spring-nacos-mcp": { "command": "python", "args": ["tools/nacos_mcp.py"] }
   }
 }
 ```
@@ -72,7 +72,7 @@ curl -sfL -o tools/nacos_mcp.py https://raw.githubusercontent.com/kestiny18/spri
 ```jsonc
 {
   "mcpServers": {
-    "nacos": {
+    "spring-nacos-mcp": {
       "command": "uvx",
       "args": ["--from", "git+https://github.com/kestiny18/spring-nacos-mcp", "spring-nacos-mcp"]
     }

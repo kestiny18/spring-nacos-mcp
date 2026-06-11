@@ -62,7 +62,7 @@ curl -sfL -o tools/nacos_mcp.py https://raw.githubusercontent.com/kestiny18/spri
 // .cursor/mcp.json or .mcp.json (Claude Code), at the repo root
 {
   "mcpServers": {
-    "nacos": { "command": "python", "args": ["tools/nacos_mcp.py"] }
+    "spring-nacos-mcp": { "command": "python", "args": ["tools/nacos_mcp.py"] }
   }
 }
 ```
@@ -74,7 +74,7 @@ Works on intranet machines too — copy the file over however you like.
 ```jsonc
 {
   "mcpServers": {
-    "nacos": {
+    "spring-nacos-mcp": {
       "command": "uvx",
       "args": ["--from", "git+https://github.com/kestiny18/spring-nacos-mcp", "spring-nacos-mcp"]
     }
